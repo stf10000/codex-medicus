@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combo Vol. I + II — El Cuerpo y La Mente | Códex Médicus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/checkout.css">
+<style>
+  :root { --bg:#08070a; --bg-3:#16111a; --fg:#f0e6d2; --fg-soft:#d4c9b0; --muted:#8a7e72; --gold:#c89b5a; --border:#2a221a; --border-soft:#1c1812; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: 'Manrope', sans-serif; overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% 0%, rgba(200,155,90,.18), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(139,46,46,.16), transparent 60%);
+  }
+  header { border-bottom: 1px solid var(--border-soft); background: rgba(8,7,10,.78); }
+  .nav-inner { max-width: 1120px; margin: 0 auto; padding: 1.05rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fg); text-decoration: none; }
+  .brand span { color: var(--gold); }
+  .nav-link { font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+  .hero { padding: 4.2rem 0 3.5rem; text-align: center; }
+  .eyebrow { font-size: .68rem; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: .7rem; }
+  h1.title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: .98; font-weight: 600; margin: 0;
+    background: linear-gradient(180deg, #f9e6ba 0%, #c89b5a 58%, #8f6b32 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-style: italic; color: var(--fg); margin: .5rem 0 2.4rem; }
+  .duo-stage { display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .book-card { width: 250px; padding: 6px; background: linear-gradient(135deg, #e0bc78 0%, #7c5c29 48%, #c89b5a 100%); box-shadow: 0 26px 60px rgba(0,0,0,.85); }
+  .book-card img { width: 100%; height: auto; display: block; background: #08070a; }
+  .plus { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--gold); }
+  .offer-box { max-width: 680px; margin: 0 auto 3.5rem; border: 1px solid var(--gold); background: linear-gradient(180deg, var(--bg-3) 0%, var(--bg) 100%); padding: 2.4rem 2rem; text-align: center; box-shadow: 0 24px 60px rgba(200,155,90,.12); }
+  .price-old { text-decoration: line-through; color: var(--muted); font-size: 1.05rem; margin-right: .6rem; }
+  .price-now { font-family: 'Cormorant Garamond', serif; font-size: 3.4rem; color: var(--gold); font-weight: 700; line-height: 1; }
+  .save-pill { display: inline-block; margin-top: .5rem; background: rgba(200,155,90,.18); border: 1px solid var(--gold); color: #f5dfb0; padding: .28rem .9rem; font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+  .btn-primary { margin-top: 1.6rem; background: var(--gold); color: var(--bg); padding: 1.05rem 2.5rem; border: 1px solid var(--gold); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: all .35s; }
+  .btn-primary:hover { background: transparent; color: var(--gold); }
+  .list { list-style: none; padding: 0; margin: 1.4rem auto 0; max-width: 520px; text-align: left; font-size: .88rem; color: var(--fg-soft); }
+  .list li { padding: .35rem 0 .35rem 1.3rem; position: relative; }
+  .list li::before { content: '✦'; position: absolute; left: 0; color: var(--gold); font-size: .7rem; }
+  .pay-row { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+  .pay-pill { font-size: .66rem; color: var(--fg-soft); border: 1px solid var(--border); background: rgba(8,7,10,.6); padding: .35rem .75rem; }
+  footer { border-top: 1px solid var(--border-soft); text-align: center; padding: 2rem 1rem 3rem; font-size: .74rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <a class="brand" href="../">Códex <span>Médicus</span></a>
+    <a class="nav-link" href="../">← Catálogo</a>
+  </div>
+</header>
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">Pack Especial · Ediciones de Colección</div>
+    <h1 class="title">El Cuerpo &amp; La Mente</h1>
+    <div class="subtitle">Volumen I + Volumen II en un solo paquete</div>
+    <div class="duo-stage">
+      <div class="book-card"><img src="../assets/portada_vol1.jpg" alt="Volumen I — El Cuerpo"></div>
+      <div class="plus">+</div>
+      <div class="book-card"><img src="../assets/portada_vol2.jpg" alt="Volumen II — La Mente"></div>
+    </div>
+
+    <div class="offer-box">
+      <div><span class="price-old">$14 USD</span><span class="price-now">$11 USD</span></div>
+      <div class="save-pill">Ahorras $3 USD en el combo</div>
+      <ul class="list">
+        <li><strong>Volumen I — El Cuerpo</strong>: 12 claves anatómicas, 8 crónicas, 6 casos clínicos, 2 bonus exclusivos y examen comentado.</li>
+        <li><strong>Volumen II — La Mente</strong>: 12 claves neurobiológicas, 10 crónicas, 6 casos clínicos, 2 bonus exclusivos y examen comentado.</li>
+        <li><strong>19 ilustraciones originales en estilo grabado antiguo</strong> (portadas oscuras e interiores en pergamino claro).</li>
+        <li><strong>Descarga privada en PDF individual o en un solo archivo .ZIP</strong> generado al vuelo en tu navegador.</li>
+      </ul>
+      <button class="btn-primary" id="buyBtn">Adquirir Combo I + II — $11 USD</button>
+      <div class="pay-row">
+        <span class="pay-pill">Banesco / Pago Móvil</span>
+        <span class="pay-pill">Banco de Venezuela</span>
+        <span class="pay-pill">Binance Pay (USDT)</span>
+        <span class="pay-pill">PayPal</span>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>© Códex Médicus · codexmedicus.netlify.app · Todos los derechos reservados.</footer>
+<script src="../shared/payment-config.js"></script>
+<script src="../shared/catalog-data.js"></script>
+<script src="../shared/checkout.js"></script>
+<script>
+  document.getElementById("buyBtn").onclick = () => window.openCodexCheckout("combo-1-2", false);
+</script>
+</body>
+</html>
