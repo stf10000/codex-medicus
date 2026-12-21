@@ -45,7 +45,8 @@ window.PAYMENT_CONFIG = {
       id: "paypal",
       label: "PayPal",
       fields: [
-        { label: "Enlace PayPal", value: "https://paypal.me/stf10000" }
+        { label: "Enlace PayPal", value: "https://paypal.me/stf10000" },
+        { label: "Correo PayPal", value: "stefano10000@gmail.com" }
       ],
       note: "Envía el pago en USD y escribe el correo de tu cuenta PayPal en el formulario."
     }
