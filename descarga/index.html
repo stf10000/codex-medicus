@@ -127,10 +127,26 @@
       return new Blob([...chunks, ...central, new Uint8Array(eocd)], { type: "application/zip" });
     }
 
-    async function decryptFile(fileId, keyB64u) {
-      const res = await fetch(`../vault/${fileId}.enc`);
-      if (!res.ok) throw new Error(`No se encontró vault/${fileId}.enc`);
-      const buf = new Uint8Array(await res.arrayBuffer());
+    async function decryptFile(fileObj, keyB64u) {
+      let buf;
+      if (fileObj.parts && fileObj.parts > 1) {
+        const chunks = [];
+        let totalLen = 0;
+        for (let i = 1; i <= fileObj.parts; i++) {
+          const res = await fetch(`../vault/${fileObj.id}.enc.p${i}`);
+          if (!res.ok) throw new Error(`No se encontró vault/${fileObj.id}.enc.p${i}`);
+          const arr = new Uint8Array(await res.arrayBuffer());
+          chunks.push(arr);
+          totalLen += arr.length;
+        }
+        buf = new Uint8Array(totalLen);
+        let offset = 0;
+        for (const c of chunks) { buf.set(c, offset); offset += c.length; }
+      } else {
+        const res = await fetch(`../vault/${fileObj.id}.enc`);
+        if (!res.ok) throw new Error(`No se encontró vault/${fileObj.id}.enc`);
+        buf = new Uint8Array(await res.arrayBuffer());
+      }
       const iv = buf.slice(0, 12);
       const ct = buf.slice(12);
       const key = await crypto.subtle.importKey("raw", b64uToBytes(keyB64u), { name: "AES-GCM" }, false, ["decrypt"]);
@@ -180,7 +196,7 @@
             try {
               btn.disabled = true; btn.textContent = "Descifrando...";
               showStatus(`Descifrando ${f.title}...`);
-              const data = await decryptFile(f.id, keys[f.id]);
+              const data = await decryptFile(f, keys[f.id]);
               triggerDownload(new Blob([data], { type: "application/pdf" }), f.filename);
               showStatus(`✓ ${f.filename} descargado.`);
             } catch (e) {
@@ -201,7 +217,7 @@
               const entries = [];
               for (const f of unlocked) {
                 showStatus(`Descifrando ${f.title}...`);
-                entries.push({ name: f.filename, data: await decryptFile(f.id, keys[f.id]) });
+                entries.push({ name: f.filename, data: await decryptFile(f, keys[f.id]) });
               }
               triggerDownload(buildZipStore(entries), `Codex-Medicus-${token.p || "Edicion"}.zip`);
               showStatus("✓ Archivo .ZIP descargado.");
