@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consola de Despacho — Códex Médicus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#08070a; --card:#120f16; --fg:#f0e6d2; --muted:#9a8d7d; --gold:#c89b5a; --border:#2f251b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); font-family: 'Manrope', sans-serif; padding: 2rem 1.25rem; }
+  .wrap { max-width: 720px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); padding: 2.2rem; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; margin: 0 0 .3rem; color: var(--gold); }
+  .sub { font-size: .84rem; color: var(--muted); margin: 0 0 1.4rem; }
+  label { display: block; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin: 1rem 0 .35rem; font-weight: 700; }
+  input, textarea, select { width: 100%; background: #08070a; color: var(--fg); border: 1px solid var(--border); padding: .68rem .85rem; font-family: 'Manrope', sans-serif; font-size: .88rem; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .btn { margin-top: 1.1rem; background: var(--gold); color: #08070a; border: 1px solid var(--gold); padding: .75rem 1.3rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; margin-right: .5rem; }
+  .btn-ghost { background: transparent; color: var(--gold); }
+  .out { margin-top: 1.4rem; padding: 1rem; background: #08070a; border: 1px solid var(--gold); word-break: break-all; font-size: .82rem; white-space: pre-wrap; display: none; }
+  .status { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+  .check { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; font-size: .8rem; color: var(--muted); }
+  .check input { width: auto; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Consola Privada de Despacho</h1>
+    <p class="sub">Desbloquea tu diccionario de llaves con PBKDF2-SHA256 (250.000 iteraciones) + AES-256-GCM en tu navegador.</p>
+
+    <div id="lockBox">
+      <label for="masterKey">Clave Maestra (de llaves-despacho-PRIVADO.json)</label>
+      <input id="masterKey" type="password" placeholder="Pega tu Clave Maestra">
+      <label class="check"><input type="checkbox" id="remember"> Recordar sesión solo en este navegador</label>
+      <button class="btn" id="unlockBtn">Desbloquear Consola</button>
+      <div class="status" id="lockStatus"></div>
+    </div>
+
+    <div id="consoleBox" style="display:none;">
+      <label for="rawMsg">Pega el mensaje de WhatsApp / correo del cliente (auto-llenado)</label>
+      <textarea id="rawMsg" rows="4" placeholder="PEDIDO CODEX MEDICUS..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="slug">Producto</label>
+          <select id="slug"></select>
+        </div>
+        <div>
+          <label for="tier">Nivel</label>
+          <select id="tier">
+            <option value="BASE">BASE</option>
+            <option value="FULL">FULL (con Order Bump)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="clientName">Nombre del cliente</label>
+          <input id="clientName" placeholder="Ej: María Pérez">
+        </div>
+        <div>
+          <label for="clientEmail">Correo del cliente</label>
+          <input id="clientEmail" placeholder="correo@ejemplo.com">
+        </div>
+      </div>
+
+      <button class="btn" id="genBtn">Generar Enlace</button>
+      <button class="btn btn-ghost" id="copyBtn">Copiar Mensaje</button>
+      <button class="btn btn-ghost" id="logoutBtn">Bloquear</button>
+
+      <div id="output" class="out"></div>
+    </div>
+  </main>
+
+  <script src="../shared/payment-config.js"></script>
+  <script src="../shared/catalog-data.js"></script>
+  <script src="../shared/vault-manifest.js"></script>
+  <script>
+    let unlockedKeys = null;
+    let lastMsg = "";
+
+    function b64uToBytes(b64u) {
+      const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - b64u.length % 4) % 4);
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function bytesToB64u(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function unlock(masterKey) {
+      const m = window.VAULT_MANIFEST;
+      if (!m || !m.ciphertext) throw new Error("Falta ejecutar scripts/build-academia.mjs.");
+      const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(masterKey), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64uToBytes(m.salt), iterations: m.iterations, hash: "SHA-256" },
+        baseKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+      );
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64uToBytes(m.iv) }, aesKey, b64uToBytes(m.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    const slugSel = document.getElementById("slug");
+    (window.CATALOG.products || []).forEach((p) => {
+      const o = document.createElement("option");
+      o.value = p.slug; o.textContent = p.title;
+      slugSel.appendChild(o);
+    });
+
+    async function tryUnlock(keyVal) {
+      const status = document.getElementById("lockStatus");
+      try {
+        status.textContent = "Derivando clave (PBKDF2 250k)...";
+        unlockedKeys = await unlock(keyVal);
+        if (document.getElementById("remember").checked) localStorage.setItem("cm_master", keyVal);
+        document.getElementById("lockBox").style.display = "none";
+        document.getElementById("consoleBox").style.display = "block";
+      } catch {
+        status.textContent = "Clave Maestra incorrecta o manifiesto no generado.";
+      }
+    }
+
+    document.getElementById("unlockBtn").onclick = () => tryUnlock(document.getElementById("masterKey").value.trim());
+    document.getElementById("logoutBtn").onclick = () => {
+      localStorage.removeItem("cm_master");
+      unlockedKeys = null;
+      document.getElementById("consoleBox").style.display = "none";
+      document.getElementById("lockBox").style.display = "block";
+    };
+
+    const saved = localStorage.getItem("cm_master");
+    if (saved) {
+      document.getElementById("masterKey").value = saved;
+      document.getElementById("remember").checked = true;
+    }
+
+    document.getElementById("rawMsg").addEventListener("input", (e) => {
+      const txt = e.target.value;
+      const pMatch = txt.match(/Producto:\s*([^\s\[]+)\s*\[(BASE|FULL)\]/i);
+      if (pMatch) {
+        slugSel.value = pMatch[1].trim();
+        document.getElementById("tier").value = pMatch[2].toUpperCase();
+      }
+      const nMatch = txt.match(/Nombre:\s*(.+)/i);
+      if (nMatch) document.getElementById("clientName").value = nMatch[1].trim();
+      const eMatch = txt.match(/Correo:\s*(.+)/i);
+      if (eMatch) document.getElementById("clientEmail").value = eMatch[1].trim();
+    });
+
+    document.getElementById("genBtn").onclick = () => {
+      const slug = slugSel.value;
+      const tier = document.getElementById("tier").value;
+      const name = document.getElementById("clientName").value.trim() || "Lector";
+      const product = (window.CATALOG.products || []).find((p) => p.slug === slug);
+      if (!product) return;
+
+      const includedFiles = product.files.filter((f) => tier === "FULL" || f.tier === "base");
+      const k = {};
+      includedFiles.forEach((f) => { if (unlockedKeys[f.id]) k[f.id] = unlockedKeys[f.id]; });
+
+      const token = bytesToB64u(new TextEncoder().encode(JSON.stringify({ p: slug, n: name, k })));
+      const link = `${window.PAYMENT_CONFIG.siteUrl}/descarga/#${token}`;
+      lastMsg = `¡Hola, ${name}! Gracias por tu compra en Códex Médicus.\n\nTu enlace privado de descarga (${product.title} [${tier}]):\n${link}\n\n— Dr. Stefano Pozzobon`;
+      const out = document.getElementById("output");
+      out.style.display = "block";
+      out.textContent = lastMsg;
+    };
+
+    document.getElementById("copyBtn").onclick = async () => {
+      if (!lastMsg) document.getElementById("genBtn").click();
+      if (lastMsg) {
+        await navigator.clipboard.writeText(lastMsg);
+        alert("Mensaje copiado.");
+      }
+    };
+  </script>
+</body>
+</html>

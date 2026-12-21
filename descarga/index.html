@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bóveda de Descarga — Códex Médicus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#08070a; --card:#120f16; --fg:#f0e6d2; --soft:#d4c9b0; --muted:#9a8d7d; --gold:#c89b5a; --border:#2f251b; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--fg); font-family: 'Manrope', sans-serif;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200,155,90,.14), transparent 60%), var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem;
+  }
+  .vault-card { width: 100%; max-width: 660px; background: var(--card); border: 1px solid var(--border); padding: 2.5rem 2.2rem; box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+  .eyebrow { font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 700; text-align: center; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; margin: .4rem 0 .45rem; text-align: center; }
+  .lead { text-align: center; color: var(--soft); font-size: .9rem; margin: 0 0 1.6rem; }
+  .item { background: rgba(8,7,10,.55); border: 1px solid var(--border); padding: 1.15rem 1.25rem; margin-bottom: .9rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .item-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; margin: 0; }
+  .item-sub { font-size: .78rem; color: var(--muted); margin: .2rem 0 0; }
+  .btn { background: var(--gold); color: #08070a; border: 1px solid var(--gold); padding: .7rem 1.2rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: transparent; color: var(--gold); }
+  .btn-zip { width: 100%; margin-top: .8rem; background: transparent; color: var(--gold); }
+  .btn-zip:hover { background: var(--gold); color: #08070a; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .status { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--gold); background: rgba(200,155,90,.08); font-size: .84rem; color: var(--soft); display: none; }
+  .status.error { border-left-color: #c94a4a; background: rgba(139,46,46,.18); }
+  .footer { text-align: center; margin-top: 1.6rem; font-size: .72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <main class="vault-card">
+    <div class="eyebrow">Códex Médicus · Bóveda Privada</div>
+    <h1 id="heading">Tu Biblioteca Digital</h1>
+    <p class="lead" id="lead">Los archivos se descifran de forma segura directamente en tu navegador.</p>
+    <div id="items"></div>
+    <button class="btn btn-zip" id="zipBtn" style="display:none;">Descargar todo en un archivo .ZIP</button>
+    <div id="status" class="status"></div>
+    <div class="footer">Descifrado local AES-256-GCM · No compartas tu enlace personal.</div>
+  </main>
+
+  <script src="../shared/catalog-data.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    const itemsEl = document.getElementById("items");
+    const headingEl = document.getElementById("heading");
+    const zipBtn = document.getElementById("zipBtn");
+
+    function showStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (isError ? " error" : "");
+      statusEl.style.display = "block";
+    }
+
+    function b64uToBytes(b64u) {
+      const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - b64u.length % 4) % 4);
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    // CRC32 + ZIP STORE en memoria (sin dependencias externas)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function buildZipStore(entries) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameBytes = enc.encode(e.name);
+        const crc = crc32(e.data);
+        const size = e.data.length;
+        const lh = new ArrayBuffer(30);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true); // STORE
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        chunks.push(new Uint8Array(lh), nameBytes, e.data);
+
+        const ch = new ArrayBuffer(46);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch), nameBytes);
+        offset += 30 + nameBytes.length + size;
+      }
+      const cdSize = central.reduce((s, a) => s + a.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...chunks, ...central, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    async function decryptFile(fileId, keyB64u) {
+      const res = await fetch(`../vault/${fileId}.enc`);
+      if (!res.ok) throw new Error(`No se encontró vault/${fileId}.enc`);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const iv = buf.slice(0, 12);
+      const ct = buf.slice(12);
+      const key = await crypto.subtle.importKey("raw", b64uToBytes(keyB64u), { name: "AES-GCM" }, false, ["decrypt"]);
+      return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct));
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function init() {
+      const hash = window.location.hash.slice(1);
+      if (!hash) {
+        headingEl.textContent = "Enlace incompleto";
+        showStatus("Abre esta página desde el enlace privado que recibiste tras tu compra.", true);
+        return;
+      }
+      try {
+        const token = JSON.parse(new TextDecoder().decode(b64uToBytes(hash)));
+        if (token.n) headingEl.textContent = `Bienvenido, ${token.n}`;
+        const keys = token.k || {};
+
+        const allFiles = [];
+        (window.CATALOG.products || []).forEach((p) => p.files.forEach((f) => allFiles.push(f)));
+        const unlocked = allFiles.filter((f) => keys[f.id]);
+
+        if (!unlocked.length) {
+          showStatus("Este enlace no contiene archivos válidos.", true);
+          return;
+        }
+
+        unlocked.forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `<div><h2 class="item-title">${f.title}</h2><p class="item-sub">${f.desc}</p></div>`;
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.textContent = "Descargar PDF";
+          btn.onclick = async () => {
+            try {
+              btn.disabled = true; btn.textContent = "Descifrando...";
+              showStatus(`Descifrando ${f.title}...`);
+              const data = await decryptFile(f.id, keys[f.id]);
+              triggerDownload(new Blob([data], { type: "application/pdf" }), f.filename);
+              showStatus(`✓ ${f.filename} descargado.`);
+            } catch (e) {
+              showStatus(`Error: ${e.message}`, true);
+            } finally {
+              btn.disabled = false; btn.textContent = "Descargar PDF";
+            }
+          };
+          row.appendChild(btn);
+          itemsEl.appendChild(row);
+        });
+
+        if (unlocked.length > 1) {
+          zipBtn.style.display = "block";
+          zipBtn.onclick = async () => {
+            try {
+              zipBtn.disabled = true; zipBtn.textContent = "Generando .ZIP...";
+              const entries = [];
+              for (const f of unlocked) {
+                showStatus(`Descifrando ${f.title}...`);
+                entries.push({ name: f.filename, data: await decryptFile(f.id, keys[f.id]) });
+              }
+              triggerDownload(buildZipStore(entries), `Codex-Medicus-${token.p || "Edicion"}.zip`);
+              showStatus("✓ Archivo .ZIP descargado.");
+            } catch (e) {
+              showStatus(`Error: ${e.message}`, true);
+            } finally {
+              zipBtn.disabled = false; zipBtn.textContent = "Descargar todo en un archivo .ZIP";
+            }
+          };
+        }
+      } catch {
+        showStatus("El enlace de descarga es inválido o está incompleto.", true);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

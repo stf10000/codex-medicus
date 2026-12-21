@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ediciones de Colección — Códex Médicus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./shared/checkout.css">
+<style>
+  :root { --bg: #08070a; --card: #120f16; --fg: #f0e6d2; --soft: #d4c9b0; --muted: #9a8d7d; --gold: #c89b5a; --border: #2f251b; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--fg); font-family: 'Manrope', sans-serif;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200,155,90,.12), transparent 60%), var(--bg);
+    padding: 3rem 1.25rem 4rem;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .eyebrow { font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); text-align: center; font-weight: 700; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.6rem, 6vw, 4rem); text-align: center; margin: .4rem 0 .6rem; font-weight: 600; }
+  .lead { text-align: center; color: var(--soft); max-width: 600px; margin: 0 auto 2.8rem; font-size: .95rem; line-height: 1.65; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--border); padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; }
+  .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; margin: .4rem 0; }
+  .card p { color: var(--soft); font-size: .9rem; line-height: 1.6; }
+  .price { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); font-weight: 700; margin: 1rem 0; }
+  .btn { display: inline-block; text-align: center; text-decoration: none; background: var(--gold); color: #08070a; border: 1px solid var(--gold); padding: .8rem 1.3rem; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+  .btn:hover { background: transparent; color: var(--gold); }
+  footer { text-align: center; margin-top: 3.5rem; font-size: .78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">Códex Médicus · Biblioteca Digital</div>
+    <h1>Ediciones de Colección</h1>
+    <p class="lead">Volúmenes ilustrados sobre historia y misterios de la medicina. Compra directa, entrega privada cifrada en tu navegador y acceso inmediato tras verificar tu pago.</p>
+    <div class="grid" id="catalog"></div>
+    <footer>© Códex Médicus · Dr. Stefano Pozzobon</footer>
+  </main>
+  <script src="./shared/payment-config.js"></script>
+  <script src="./shared/catalog-data.js"></script>
+  <script src="./shared/checkout.js"></script>
+  <script>
+    const grid = document.getElementById("catalog");
+    (window.CATALOG.products || []).forEach((p) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          <div class="eyebrow" style="text-align:left;">${p.subtitle}</div>
+          <h2>${p.title}</h2>
+          <p>${p.description}</p>
+        </div>
+        <div>
+          <div class="price">$${p.priceBase} USD</div>
+          <a class="btn" style="width:100%;" href="${p.landingUrl}">Ver Edición</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
