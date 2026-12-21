@@ -42,6 +42,7 @@ window.CATALOG = {
         {
           id: "vol2_main",
           tier: "base",
+          parts: 2,
           filename: "Codex-Medicus-Volumen-II-La-Mente.pdf",
           title: "Códex Médicus · Volumen II — La Mente",
           desc: "Edición completa con 12 claves neurobiológicas, 10 crónicas, 6 casos clínicos, 2 bonus exclusivos, examen comentado y glosario."
@@ -72,6 +73,7 @@ window.CATALOG = {
         {
           id: "vol2_main",
           tier: "base",
+          parts: 2,
           filename: "Codex-Medicus-Volumen-II-La-Mente.pdf",
           title: "Códex Médicus · Volumen II — La Mente",
           desc: "Edición completa con 12 claves neurobiológicas, 10 crónicas, 6 casos clínicos, 2 bonus exclusivos y examen comentado."
