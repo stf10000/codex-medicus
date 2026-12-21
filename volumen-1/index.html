@@ -3,114 +3,437 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Volumen I — El Cuerpo (Edición de Colección) | Códex Médicus</title>
-<meta name="description" content="Adquiere Códex Médicus · Volumen I — El Cuerpo en PDF ilustrado. Pago directo por Banesco, Banco de Venezuela, Binance Pay o PayPal. Entrega privada cifrada.">
+<title>Códex Médicus · Volumen I — El Cuerpo (Edición de Colección)</title>
+<meta name="description" content="Edición de colección ilustrada de Códex Médicus · Volumen I: El Cuerpo. 12 claves anatómicas, 8 crónicas históricas, 6 casos clínicos, 2 bonus exclusivos y examen comentado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/checkout.css">
 <style>
-  :root { --bg:#08070a; --card:#120f16; --fg:#f0e6d2; --soft:#d4c9b0; --muted:#9a8d7d; --gold:#c89b5a; --border:#2f251b; }
+  :root {
+    --bg: #08070a;
+    --bg-2: #100d12;
+    --bg-3: #16111a;
+    --fg: #f0e6d2;
+    --fg-soft: #d4c9b0;
+    --muted: #8a7e72;
+    --accent: #8b2e2e;
+    --gold: #c89b5a;
+    --border: #2a221a;
+    --border-soft: #1c1812;
+  }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
   body {
-    margin: 0; min-height: 100vh; color: var(--fg); font-family: 'Manrope', sans-serif;
-    background:
-      radial-gradient(ellipse 90% 50% at 50% 0%, rgba(200,155,90,.16), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 100% 100%, rgba(139,46,46,.14), transparent 60%),
-      var(--bg);
-    padding: 2rem 1.25rem 4rem;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Manrope', sans-serif;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% 0%, rgba(200, 155, 90, 0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(139, 46, 46, 0.12) 0%, transparent 60%);
   }
-  .wrap { max-width: 980px; margin: 0 auto; }
-  .back { color: var(--muted); text-decoration: none; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; display: inline-block; margin-bottom: 1.5rem; }
-  .back:hover { color: var(--gold); }
-  .hero { display: grid; grid-template-columns: 340px 1fr; gap: 2.5rem; align-items: start; background: var(--card); border: 1px solid var(--border); padding: 2.4rem; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
-  .cover-frame {
-    padding: 6px;
-    background: linear-gradient(135deg, #d9b574 0%, #7c5c29 50%, #c89b5a 100%);
-    box-shadow: 0 20px 44px rgba(0,0,0,.78);
+
+  /* Textura sutil igual a la web principal */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.7 0 0 0 0 0.5 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.6;
+    mix-blend-mode: overlay;
   }
-  .cover-frame img { width: 100%; height: auto; display: block; background: #08070a; }
-  .eyebrow { font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
-  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem, 5vw, 3.3rem); line-height: 1.02; margin: .4rem 0 .65rem; font-weight: 600; }
-  .lead { color: var(--soft); font-size: .95rem; line-height: 1.72; margin: 0 0 1.2rem; }
-  ul.features { list-style: none; padding: 0; margin: 0 0 1.4rem; }
-  ul.features li { padding: .38rem 0 .38rem 1.35rem; position: relative; color: var(--soft); font-size: .88rem; line-height: 1.55; }
-  ul.features li::before { content: '✦'; position: absolute; left: 0; color: var(--gold); font-size: .72rem; }
-  .buy-box { border-top: 1px solid var(--border); padding-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .price-label { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-  .price { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--gold); font-weight: 700; line-height: 1; }
-  .btn { background: var(--gold); color: #08070a; border: 1px solid var(--gold); padding: .95rem 2rem; font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
-  .btn:hover { background: transparent; color: var(--gold); }
-  .pay-badges { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.1rem; }
-  .badge { font-size: .68rem; color: var(--soft); border: 1px solid var(--border); background: #08070a; padding: .3rem .65rem; letter-spacing: .04em; }
-  .trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.8rem; }
-  .trust-card { background: var(--card); border: 1px solid var(--border); padding: 1.2rem 1.3rem; }
-  .trust-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--gold); margin: 0 0 .35rem; }
-  .trust-card p { font-size: .82rem; color: var(--muted); margin: 0; line-height: 1.55; }
-  @media (max-width: 780px) { .hero { grid-template-columns: 1fr; padding: 1.6rem; } .cover-frame { max-width: 280px; margin: 0 auto; } }
+
+  .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+  header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(8, 7, 10, 0.78);
+    backdrop-filter: blur(8px);
+  }
+  .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.05rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .brand span { color: var(--gold); }
+  .nav-link {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-link:hover { color: var(--gold); }
+
+  main { position: relative; z-index: 2; }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4.5rem 0 4rem;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .book-stage {
+    position: relative;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  .book-frame {
+    padding: 7px;
+    background: linear-gradient(135deg, #e0bc78 0%, #7c5c29 48%, #c89b5a 100%);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.82), 0 0 48px rgba(139, 46, 46, 0.24);
+  }
+  .book-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #08070a;
+  }
+  .seal {
+    position: absolute;
+    right: -18px;
+    bottom: -18px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f5dfb0 0%, #c89b5a 45%, #7e5d28 100%);
+    border: 2px solid #f7e4bc;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(8, 7, 10, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #16100a;
+    transform: rotate(-10deg);
+  }
+  .seal small { font-size: 0.44rem; letter-spacing: 0.16em; font-weight: 800; text-transform: uppercase; }
+  .seal strong { font-family: 'Cormorant Garamond', serif; font-size: 1rem; line-height: 1.05; }
+
+  .eyebrow {
+    font-size: 0.66rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  h1.title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 4.6rem);
+    line-height: 0.96;
+    font-weight: 600;
+    margin: 0;
+    background: linear-gradient(180deg, #f9e6ba 0%, #c89b5a 58%, #8f6b32 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.85rem;
+    font-style: italic;
+    color: var(--fg);
+    margin: 0.45rem 0 1.25rem;
+    font-weight: 400;
+  }
+  .hero-copy {
+    font-size: 0.96rem;
+    line-height: 1.78;
+    color: var(--fg-soft);
+    margin: 0 0 1.8rem;
+    max-width: 560px;
+  }
+
+  .cta-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .price-wrap .lbl {
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .price-wrap .amt {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.7rem;
+    line-height: 1;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--bg);
+    padding: 1rem 2.2rem;
+    border: 1px solid var(--gold);
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.35s ease;
+  }
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(200, 155, 90, 0.24);
+  }
+
+  .pay-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .pay-pill {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--fg-soft);
+    border: 1px solid var(--border);
+    background: rgba(22, 17, 26, 0.65);
+    padding: 0.35rem 0.75rem;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--gold);
+    margin: 2rem 0 3rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* CAPÍTULOS */
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 4rem;
+  }
+  .chapter-card {
+    background: linear-gradient(180deg, var(--bg-3) 0%, var(--bg) 100%);
+    border: 1px solid var(--border);
+    padding: 1.8rem 1.7rem;
+    position: relative;
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+  .chapter-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+  }
+  .chapter-roman {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--gold);
+    opacity: 0.85;
+    margin-bottom: 0.4rem;
+  }
+  .chapter-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    margin: 0 0 0.45rem;
+    font-weight: 600;
+  }
+  .chapter-card p {
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* SECCIÓN CIERRE / AUTOR */
+  .closing {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(22, 17, 26, 0.85) 0%, rgba(8, 7, 10, 0.95) 100%);
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+  .closing h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.3rem;
+    font-weight: 500;
+    margin: 0 0 0.7rem;
+  }
+  .closing p {
+    max-width: 580px;
+    margin: 0 auto 1.8rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--fg-soft);
+  }
+
+  footer {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+    padding: 2rem 1rem 3rem;
+    font-size: 0.74rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding: 3rem 0 2.5rem; gap: 2.5rem; }
+    .hero-copy { margin-left: auto; margin-right: auto; }
+    .cta-bar, .pay-row { justify-content: center; }
+  }
 </style>
 </head>
 <body>
-  <main class="wrap">
-    <a class="back" href="../">← Volver al catálogo</a>
 
-    <section class="hero">
-      <div class="cover-frame">
+<header>
+  <div class="nav-inner">
+    <a class="brand" href="../">Códex <span>Médicus</span></a>
+    <a class="nav-link" href="../">← Catálogo</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="book-stage">
+      <div class="book-frame">
         <img src="../assets/portada_vol1.jpg" alt="Códex Médicus · Volumen I — El Cuerpo">
       </div>
-      <div>
-        <div class="eyebrow">Edición de Colección · Ampliada e Ilustrada</div>
-        <h1>Volumen I — El Cuerpo</h1>
-        <p class="lead">Descubre los secretos anatómicos, los hallazgos que derrumbaron siglos de dogmas y los casos clínicos más fascinantes de la medicina, en un PDF de lujo diseñado sobre pergamino claro con grabados clásicos.</p>
+      <div class="seal">
+        <small>Edición</small>
+        <strong>Premium</strong>
+        <small>★ Colección ★</small>
+      </div>
+    </div>
 
-        <ul class="features">
-          <li><strong>12 claves de anatomía extraordinaria</strong> explicadas desde su base fisiológica.</li>
-          <li><strong>8 crónicas históricas ampliadas</strong> (Vesalio, Harvey, Jenner, Röntgen, Fleming, ADN y primer trasplante cardíaco).</li>
-          <li><strong>6 casos clínicos imposibles</strong>: Phineas Gage, Cotard, H.M., Capgras, Alicia en el País de las Maravillas y agnosia visual.</li>
-          <li><strong>2 historias bonus exclusivas</strong>: <em>Alexis St. Martin</em> y las células inmortales <em>HeLa</em>.</li>
-          <li><strong>Examen del Códex</strong> con clave comentada, glosario esencial y bibliografía.</li>
-        </ul>
+    <div>
+      <div class="eyebrow">Edición de Colección · Ampliada e Ilustrada</div>
+      <h1 class="title">Códex Médicus</h1>
+      <div class="subtitle">Volumen I — El Cuerpo</div>
+      <p class="hero-copy">
+        Una edición digital curada con estética de códice antiguo: portada y contraportada oscuras en oro, interior en <strong>pergamino claro</strong> listo para pantalla o impresión, grabados clásicos y contenido ampliado que no encontrarás en la web.
+      </p>
 
-        <div class="buy-box">
-          <div>
-            <div class="price-label">Precio de lanzamiento</div>
-            <div class="price" id="totalPrice">$7 USD</div>
-          </div>
-          <button class="btn" id="buyBtn">Adquirir Edición de Colección</button>
+      <div class="cta-bar">
+        <div class="price-wrap">
+          <div class="lbl">Precio de lanzamiento</div>
+          <div class="amt" id="totalPrice">$7 USD</div>
         </div>
+        <button class="btn-primary" id="buyBtn">Adquirir Edición de Colección</button>
+      </div>
 
-        <div class="pay-badges">
-          <span class="badge">Banesco / Pago Móvil</span>
-          <span class="badge">Banco de Venezuela</span>
-          <span class="badge">Binance Pay (USDT)</span>
-          <span class="badge">PayPal</span>
-        </div>
+      <div class="pay-row">
+        <span class="pay-pill">Banesco / Pago Móvil</span>
+        <span class="pay-pill">Banco de Venezuela</span>
+        <span class="pay-pill">Binance Pay (USDT)</span>
+        <span class="pay-pill">PayPal</span>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="trust">
-      <div class="trust-card">
-        <h3>Entrega Privada y Segura</h3>
-        <p>Tras verificar tu pago recibes un enlace único que descifra tu PDF localmente en tu navegador (AES-256-GCM).</p>
-      </div>
-      <div class="trust-card">
-        <h3>Listo para Pantalla o Impresión</h3>
-        <p>Portada y contraportada oscuras premium e interior en tono pergamino claro, ideal para leer o imprimir en A4.</p>
-      </div>
-      <div class="trust-card">
-        <h3>Autoría Médica</h3>
-        <p>Curado y escrito por el <strong>Dr. Stefano Pozzobon</strong> (Pediatra), fundador de Códex Médicus.</p>
-      </div>
-    </section>
-  </main>
+  <div class="divider">✦ Contenido del Volumen ✦</div>
 
-  <script src="../shared/payment-config.js"></script>
-  <script src="../shared/catalog-data.js"></script>
-  <script src="../shared/checkout.js"></script>
-  <script>
-    const product = window.CATALOG.products.find((p) => p.slug === "volumen-1");
-    document.getElementById("totalPrice").textContent = `$${product.priceBase} USD`;
-    document.getElementById("buyBtn").onclick = () => window.openCodexCheckout(product.slug, false);
-  </script>
+  <section class="chapters">
+    <article class="chapter-card">
+      <div class="chapter-roman">I</div>
+      <h3>Anatomía de lo Extraordinario</h3>
+      <p>12 claves y cifras asombrosas del cuerpo humano explicadas desde su base fisiológica real.</p>
+    </article>
+    <article class="chapter-card">
+      <div class="chapter-roman">II</div>
+      <h3>Crónicas de la Medicina</h3>
+      <p>8 hitos históricos ampliados: de Vesalio y Harvey hasta Röntgen, Fleming, el ADN y el primer trasplante cardíaco.</p>
+    </article>
+    <article class="chapter-card">
+      <div class="chapter-roman">III</div>
+      <h3>Casos Clínicos Imposibles</h3>
+      <p>6 relatos reales con su lección neurobiológica: Phineas Gage, Cotard, H.M., Capgras, Alicia y agnosia visual.</p>
+    </article>
+    <article class="chapter-card">
+      <div class="chapter-roman">IV</div>
+      <h3>Bonus Exclusivo</h3>
+      <p>2 historias inéditas sobre el cuerpo vivo: <em>Alexis St. Martin</em> y las células inmortales <em>HeLa</em>.</p>
+    </article>
+    <article class="chapter-card">
+      <div class="chapter-roman">V</div>
+      <h3>Examen &amp; Glosario</h3>
+      <p>Autoevaluación con clave de respuestas comentada, glosario esencial y bibliografía recomendada.</p>
+    </article>
+    <article class="chapter-card">
+      <div class="chapter-roman">✦</div>
+      <h3>Entrega Privada Cifrada</h3>
+      <p>Tras verificar tu pago recibes un enlace único que descifra tu PDF directamente en tu navegador (AES-256-GCM).</p>
+    </article>
+  </section>
+
+  <section class="closing">
+    <div class="eyebrow">Autor y Curador</div>
+    <h2>Dr. Stefano Pozzobon</h2>
+    <p>
+      Pediatra y creador de <em>Códex Médicus</em>, biblioteca digital dedicada a rescatar con rigor médico y narrativa cuidada los grandes misterios, hallazgos y lecciones humanas de la historia de la medicina.
+    </p>
+    <button class="btn-primary" id="buyBtnBottom">Obtener Volumen I — $7 USD</button>
+  </section>
+</main>
+
+<footer>
+  © Códex Médicus · codexmedicus.netlify.app · Todos los derechos reservados.
+</footer>
+
+<script src="../shared/payment-config.js"></script>
+<script src="../shared/catalog-data.js"></script>
+<script src="../shared/checkout.js"></script>
+<script>
+  const product = window.CATALOG.products.find((p) => p.slug === "volumen-1");
+  document.getElementById("totalPrice").textContent = `$${product.priceBase} USD`;
+  document.getElementById("buyBtn").onclick = () => window.openCodexCheckout(product.slug, false);
+  document.getElementById("buyBtnBottom").onclick = () => window.openCodexCheckout(product.slug, false);
+</script>
 </body>
 </html>
