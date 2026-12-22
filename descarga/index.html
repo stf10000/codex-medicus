@@ -24,7 +24,7 @@
   .item-sub { font-size: .78rem; color: var(--muted); margin: .2rem 0 0; }
   .btn { background: var(--gold); color: #08070a; border: 1px solid var(--gold); padding: .7rem 1.2rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
   .btn:hover { background: transparent; color: var(--gold); }
-  .btn-zip { width: 100%; margin-top: .8rem; background: transparent; color: var(--gold); }
+  .btn-zip { width: 100%; margin-top: .8rem; background: transparent; color: var(--gold); white-space: normal; text-align: center; line-height: 1.4; }
   .btn-zip:hover { background: var(--gold); color: #08070a; }
   .btn:disabled { opacity: .5; cursor: wait; }
   .status { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--gold); background: rgba(200,155,90,.08); font-size: .84rem; color: var(--soft); display: none; }
@@ -176,8 +176,16 @@
         if (token.n) headingEl.textContent = `Bienvenido, ${token.n}`;
         const keys = token.k || {};
 
+        const seen = new Set();
         const allFiles = [];
-        (window.CATALOG.products || []).forEach((p) => p.files.forEach((f) => allFiles.push(f)));
+        (window.CATALOG.products || []).forEach((p) => {
+          p.files.forEach((f) => {
+            if (!seen.has(f.id)) {
+              seen.add(f.id);
+              allFiles.push(f);
+            }
+          });
+        });
         const unlocked = allFiles.filter((f) => keys[f.id]);
 
         if (!unlocked.length) {
