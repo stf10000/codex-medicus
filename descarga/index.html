@@ -133,7 +133,7 @@
         const chunks = [];
         let totalLen = 0;
         for (let i = 1; i <= fileObj.parts; i++) {
-          const res = await fetch(`../vault/${fileObj.id}.enc.p${i}`);
+          const res = await fetch(`../vault/${fileObj.id}.enc.p${i}`, { cache: "no-store" });
           if (!res.ok) throw new Error(`No se encontró vault/${fileObj.id}.enc.p${i}`);
           const arr = new Uint8Array(await res.arrayBuffer());
           chunks.push(arr);
@@ -143,14 +143,18 @@
         let offset = 0;
         for (const c of chunks) { buf.set(c, offset); offset += c.length; }
       } else {
-        const res = await fetch(`../vault/${fileObj.id}.enc`);
+        const res = await fetch(`../vault/${fileObj.id}.enc`, { cache: "no-store" });
         if (!res.ok) throw new Error(`No se encontró vault/${fileObj.id}.enc`);
         buf = new Uint8Array(await res.arrayBuffer());
       }
       const iv = buf.slice(0, 12);
       const ct = buf.slice(12);
       const key = await crypto.subtle.importKey("raw", b64uToBytes(keyB64u), { name: "AES-GCM" }, false, ["decrypt"]);
-      return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct));
+      try {
+        return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct));
+      } catch {
+        throw new Error("Este enlace pertenece a una versión anterior del archivo o no coincide con la llave actual. Pide un enlace nuevo.");
+      }
     }
 
     function triggerDownload(blob, filename) {
